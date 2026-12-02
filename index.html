@@ -562,6 +562,14 @@
         }
 
         showFormAlert('Thank you! Your enquiry has been sent successfully. The Sannidhi Interiors team will be in touch.', 'success');
+        // Record a lead only after Web3Forms confirms successful submission.
+        // Never pass names, phone numbers, email addresses or message text to Analytics.
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'generate_lead', {
+            method: 'website_enquiry_form',
+            page_path: window.location.pathname
+          });
+        }
         contactForm.reset();
       } catch (error) {
         showFormAlert(error.message || 'Something went wrong. Please try again in a moment.', 'error');
@@ -575,5 +583,45 @@
   
   
   
+
+  <!-- GA4 contact click tracking. Do not send contact details or form values to Google. -->
+  <script>
+    (function () {
+      function sendContactEvent(eventName, method) {
+        if (typeof window.gtag !== 'function') return;
+        window.gtag('event', eventName, {
+          contact_method: method,
+          page_path: window.location.pathname,
+          transport_type: 'beacon'
+        });
+      }
+
+      document.addEventListener('click', function (event) {
+        const clicked = event.target instanceof Element ? event.target : null;
+        const link = clicked ? clicked.closest('a[href]') : null;
+        if (!link) return;
+
+        let destination;
+        try {
+          destination = new URL(link.href, window.location.href);
+        } catch (_) {
+          return;
+        }
+
+        if (destination.protocol === 'tel:') {
+          sendContactEvent('phone_click', 'phone');
+        } else if (destination.protocol === 'mailto:') {
+          sendContactEvent('email_click', 'email');
+        } else if (
+          destination.hostname === 'wa.me' ||
+          destination.hostname === 'whatsapp.com' ||
+          destination.hostname.endsWith('.whatsapp.com')
+        ) {
+          sendContactEvent('whatsapp_click', 'whatsapp');
+        }
+      });
+    })();
+  </script>
+
 </body>
 </html>
