@@ -261,10 +261,10 @@
     </div>
   </footer>
 
-  <!-- GA4 contact click tracking. Do not send contact details or form values to Google. -->
+  <!-- GA4 contact click tracking: sends no customer contact details -->
   <script>
     (function () {
-      function sendContactEvent(eventName, method) {
+      function trackContactClick(eventName, method) {
         if (typeof window.gtag !== 'function') return;
         window.gtag('event', eventName, {
           contact_method: method,
@@ -274,8 +274,7 @@
       }
 
       document.addEventListener('click', function (event) {
-        const clicked = event.target instanceof Element ? event.target : null;
-        const link = clicked ? clicked.closest('a[href]') : null;
+        const link = event.target.closest('a[href]');
         if (!link) return;
 
         let destination;
@@ -286,15 +285,15 @@
         }
 
         if (destination.protocol === 'tel:') {
-          sendContactEvent('phone_click', 'phone');
+          trackContactClick('phone_click', 'phone');
         } else if (destination.protocol === 'mailto:') {
-          sendContactEvent('email_click', 'email');
+          trackContactClick('email_click', 'email');
         } else if (
           destination.hostname === 'wa.me' ||
           destination.hostname === 'whatsapp.com' ||
           destination.hostname.endsWith('.whatsapp.com')
         ) {
-          sendContactEvent('whatsapp_click', 'whatsapp');
+          trackContactClick('whatsapp_click', 'whatsapp');
         }
       });
     })();
